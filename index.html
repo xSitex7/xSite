@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейтинг пользователей</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-user span {
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+
+        .btn-logout {
+            padding: 8px 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,70,70,0.3);
+            border-color: #ff4646;
+        }
+
+        /* ===== AUTH SCREEN ===== */
+        .auth-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-card p.subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            background: transparent;
+            color: #999;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            border: none;
+            outline: none;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #bbb;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #ffd200;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            color: #1a1a2e;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin-top: 5px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(247, 151, 30, 0.4);
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            font-size: 0.82rem;
+            text-align: center;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+
+        /* ===== MAIN APP ===== */
+        .app-screen {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .app-screen.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title .icon {
+            font-size: 1.6rem;
+        }
+
+        /* ===== ADD USER ===== */
+        .add-user-section {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .add-user-section .form-group {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-add {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===== RATING LIST ===== */
+        .rating-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rating-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s, background 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rating-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(4px);
+        }
+
+        .rating-card.top-1 {
+            border-color: rgba(255, 215, 0, 0.4);
+            background: rgba(255, 215, 0, 0.08);
+        }
+
+        .rating-card.top-2 {
+            border-color: rgba(192, 192, 192, 0.3);
+            background: rgba(192, 192, 192, 0.06);
+        }
+
+        .rating-card.top-3 {
+            border-color: rgba(205, 127, 50, 0.3);
+            background: rgba(205, 127, 50, 0.06);
+        }
+
+        .rank {
+            font-size: 1.5rem;
+            font-weight: 800;
+            min-width: 40px;
+            text-align: center;
+            color: #666;
+        }
+
+        .top-1 .rank { color: #ffd700; }
+        .top-2 .rank { color: #c0c0c0; }
+        .top-3 .rank { color: #cd7f32; }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info .name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .user-info .meta {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .score-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: 800;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .vote-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vote-btn.up {
+            background: rgba(56, 239, 125, 0.15);
+            color: #38ef7d;
+            border: 1px solid rgba(56, 239, 125, 0.3);
+        }
+
+        .vote-btn.up:hover {
+            background: rgba(56, 239, 125, 0.35);
+            transform: scale(1.1);
+        }
+
+        .vote-btn.down {
+            background: rgba(255, 70, 70, 0.15);
+            color: #ff4646;
+            border: 1px solid rgba(255, 70, 70, 0.3);
+        }
+
+        .vote-btn.down:hover {
+            background: rgba(255, 70, 70, 0.35);
+            transform: scale(1.1);
+        }
+
+        .vote-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .vote-btn.voted-up {
+            background: rgba(56, 239, 125, 0.4);
+            color: #fff;
+        }
+
+        .vote-btn.voted-down {
+            background: rgba(255, 70, 70, 0.4);
+            color: #fff;
+        }
+
+        .self-badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            color: #aaa;
+            margin-left: 8px;
+        }
+
+        .vote-hint {
+            font-size: 0.72rem;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state .emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            z-index: 999;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== DELETE BTN ===== */
+        .btn-delete-user {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(255,70,70,0.15);
+            color: #ff4646;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s, background 0.2s;
+        }
+
+        .rating-card:hover .btn-delete-user {
+            opacity: 1;
+        }
+
+        .btn-delete-user:hover {
+            background: rgba(255,70,70,0.4);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .auth-card { padding: 25px; }
+            .rating-card { padding: 14px 16px; gap: 10px; }
+            .avatar { width: 40px; height: 40px; font-size: 1rem; }
+            .score { font-size: 1.2rem; }
+            .vote-btn { width: 36px; height: 36px; font-size: 1.1rem; }
+            .add-user-section { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== AUTH SCREEN ===== -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-card">
+            <h2>⭐ Рейтинг</h2>
+            <p class="subtitle">Голосуй за других, но не за себя!</p>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">Вход</button>
+                <button class="auth-tab" onclick="switchTab('register')">Регистрация</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="loginName" placeholder="Введите имя..." required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPass" placeholder="Введите пароль..." required>
+                </div>
+                <button type="submit" class="btn-primary">Войти</button>
+                <div class="error-msg" id="loginError"></div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="regName" placeholder="Придумайте имя..." required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="regPass" placeholder="Придумайте пароль..." required>
+                </div>
+                <div class="form-group">
+                    <label>Повторите пароль</label>
+                    <input type="password" id="regPass2" placeholder="Повторите пароль..." required>
+                </div>
+                <button type="submit" class="btn-primary">Зарегистрироваться</button>
+                <div class="error-msg" id="regError"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div id="appScreen">
+        <header>
+            <div class="logo">⭐ Рейтинг</div>
+            <div class="header-user">
+                <span id="headerUsername"></span>
+                <button class="btn-logout" onclick="logout()">Выйти</button>
+            </div>
+        </header>
+
+        <div class="app-screen active">
+            <!-- Add User -->
+            <div class="add-user-section">
+                <div class="form-group">
+                    <label>Добавить участника</label>
+                    <input type="text" id="newUserName" placeholder="Имя нового участника..." autocomplete="off">
+                </div>
+                <button class="btn-add" onclick="addUser()">+ Добавить</button>
+            </div>
+
+            <!-- Rating List -->
+            <div class="section-title">
+                <span class="icon">🏆</span>
+                <span>Таблица рейтинга</span>
+            </div>
+            <div class="rating-list" id="ratingList"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== DATA LAYER =====
+        const DB = {
+            getUsers() {
+                return JSON.parse(localStorage.getItem('rating_users') || '[]');
+            },
+            saveUsers(users) {
+                localStorage.setItem('rating_users', JSON.stringify(users));
+            },
+            getAccounts() {
+                return JSON.parse(localStorage.getItem('rating_accounts') || '{}');
+            },
+            saveAccounts(acc) {
+                localStorage.setItem('rating_accounts', JSON.stringify(acc));
+            },
+            getCurrentUser() {
+                return localStorage.getItem('rating_current');
+            },
+            setCurrentUser(name) {
+                if (name) localStorage.setItem('rating_current', name);
+                else localStorage.removeItem('rating_current');
+            }
+        };
+
+        let currentUser = null;
+
+        // ===== AUTH =====
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach((t, i) => {
+                t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+            });
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+            document.getElementById('loginError').textContent = '';
+            document.getElementById('regError').textContent = '';
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const pass2 = document.getElementById('regPass2').value;
+
+            if (pass !== pass2) {
+                document.getElementById('regError').textContent = 'Пароли не совпадают!';
+                return;
+            }
+            if (pass.length < 3) {
+                document.getElementById('regError').textContent = 'Пароль минимум 3 символа!';
+                return;
+            }
+
+            const accounts = DB.getAccounts();
+            if (accounts[name]) {
+                document.getElementById('regError').textContent = 'Это имя уже занято!';
+                return;
+            }
+
+            accounts[name] = { password: pass };
+            DB.saveAccounts(accounts);
+
+            // Add as participant too
+            const users = DB.getUsers();
+            if (!users.find(u => u.name === name)) {
+                users.push({ name, score: 0, votes: {} });
+                DB.saveUsers(users);
+            }
+
+            showToast('🎉 Регистрация успешна!');
+            loginUser(name);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('loginName').value.trim();
+            const pass = document.getElementById('loginPass').value;
+
+            const accounts = DB.getAccounts();
+            if (!accounts[name]) {
+                document.getElementById('loginError').textContent = 'Пользователь не найден!';
+                return;
+            }
+            if (accounts[name].password !== pass) {
+                document.getElementById('loginError').textContent = 'Неверный пароль!';
+                return;
+            }
+
+            loginUser(name);
+        }
+
+        function loginUser(name) {
+            currentUser = name;
+            DB.setCurrentUser(name);
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('appScreen').style.display = 'block';
+            document.getElementById('headerUsername').textContent = '👤 ' + name;
+            document.getElementById('loginName').value = '';
+            document.getElementById('loginPass').value = '';
+            renderRating();
+        }
+
+        function logout() {
+            currentUser = null;
+            DB.setCurrentUser(null);
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('appScreen').style.display = 'none';
+        }
+
+        // ===== USERS =====
+        function addUser() {
+            const input = document.getElementById('newUserName');
+            const name = input.value.trim();
+            if (!name) return showToast('⚠️ Введите имя!');
+
+            const users = DB.getUsers();
+            if (users.find(u => u.name.toLowerCase() === name.toLowerCase())) {
+                return showToast('⚠️ Участник уже существует!');
+            }
+
+            users.push({ name, score: 0, votes: {} });
+            DB.saveUsers(users);
+            input.value = '';
+            showToast('✅ ' + name + ' добавлен!');
+            renderRating();
+        }
+
+        function deleteUser(index) {
+            const users = DB.getUsers();
+            const removed = users[index].name;
+            // Remove votes from others for this user
+            users.forEach(u => {
+                if (u.votes && u.votes[removed]) {
+                    delete u.votes[removed];
+                }
+            });
+            users.splice(index, 1);
+            DB.saveUsers(users);
+            showToast('🗑️ ' + removed + ' удалён');
+            renderRating();
+        }
+
+        // ===== VOTING =====
+        function vote(targetIndex, direction) {
+            if (!currentUser) return;
+
+            const users = DB.getUsers();
+            const target = users[targetIndex];
+
+            if (target.name === currentUser) {
+                return showToast('🚫 Голосовать за себя нельзя!');
+            }
+
+            // Find current user's data
+            let me = users.find(u => u.name === currentUser);
+            if (!me) {
+                // Auto-add current user if not in list
+                me = { name: currentUser, score: 0, votes: {} };
+                users.push(me);
+            }
+
+            if (!me.votes) me.votes = {};
+
+            const prevVote = me.votes[target.name];
+
+            if (prevVote === direction) {
+                // Remove vote (toggle off)
+                delete me.votes[target.name];
+                target.score += direction === 'up' ? -1 : 1;
+                showToast('↩️ Голос отменён');
+            } else {
+                // Remove old vote effect
+                if (prevVote === 'up') target.score -= 1;
+                if (prevVote === 'down') target.score += 1;
+                // Apply new vote
+                target.score += direction === 'up' ? 1 : -1;
+                me.votes[target.name] = direction;
+                showToast(direction === 'up' ? '👍 Голос +1!' : '👎 Голос -1!');
+            }
+
+            DB.saveUsers(users);
+            renderRating();
+        }
+
+        // ===== RENDER =====
+        const avatarColors = [
+            '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22',
+            '#1abc9c', '#f39c12', '#d35400', '#c0392b', '#8e44ad',
+            '#16a085', '#2980b9', '#27ae60', '#f1c40f', '#e84393'
+        ];
+
+        function getColor(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            return avatarColors[Math.abs(hash) % avatarColors.length];
+        }
+
+        function renderRating() {
+            const list = document.getElementById('ratingList');
+            let users = DB.getUsers();
+
+            if (users.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="emoji">📝</div>
+                        <p>Пока нет участников.<br>Добавьте первого!</p>
+                    </div>`;
+                return;
+            }
+
+            // Sort by score descending
+            users.sort((a, b) => b.score - a.score);
+
+            let html = '';
+            users.forEach((user, i) => {
+                const isMe = user.name === currentUser;
+                const topClass = i === 0 ? 'top-1' : i === 1 ? 'top-2' : i === 2 ? 'top-3' : '';
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+                const color = getColor(user.name);
+                const initial = user.name.charAt(0).toUpperCase();
+
+                // Check my vote for this user
+                let me = users.find(u => u.name === currentUser);
+                const myVote = (me && me.votes && me.votes[user.name]) || null;
+
+                html += `
+                    <div class="rating-card ${topClass}">
+                        <button class="btn-delete-user" onclick="deleteUser(${users.indexOf(user)})" title="Удалить">✕</button>
+                        <div class="rank">${medal}</div>
+                        <div class="avatar" style="background:${color}">${initial}</div>
+                        <div class="user-info">
+                            <div class="name">${user.name}${isMe ? '<span class="self-badge">Это вы</span>' : ''}</div>
+                            <div class="meta">Голосов получено: ${getVoteCount(user)}</div>
+                        </div>
+                        <div class="score-section">
+                            <div class="score" style="color:${user.score > 0 ? '#38ef7d' : user.score < 0 ? '#ff4646' : '#aaa'}">
+                                ${user.score > 0 ? '+' : ''}${user.score}
+                            </div>
+                            ${!isMe ? `
+                                <button class="vote-btn up ${myVote === 'up' ? 'voted-up' : ''}" 
+                                    onclick="vote(${users.indexOf(user)}, 'up')" title="+1">👍</button>
+                                <button class="vote-btn down ${myVote === 'down' ? 'voted-down' : ''}" 
+                                    onclick="vote(${users.indexOf(user)}, 'down')" title="-1">👎</button>
+                            ` : `<span class="vote-hint">Нельзя<br>голосовать<br>за себя</span>`}
+                        </div>
+                    </div>`;
+            });
+
+            list.innerHTML = html;
+        }
+
+        function getVoteCount(user) {
+            if (!user.votes) return 0;
+            return Object.keys(user.votes).length;
+        }
+
+        // ===== TOAST =====
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ===== INIT =====
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = DB.getCurrentUser();
+            if (saved) {
+                const accounts = DB.getAccounts();
+                if (accounts[saved]) {
+                    loginUser(saved);
+                    return;
+                }
+            }
+            document.getElementById('authScreen').style.display = 'flex';
+        });
+
+        // Enter key for add user
+        document.getElementById('newUserName').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); addUser(); }
+        });
+    </script>
+</body>
+</html>
